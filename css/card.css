@@ -30,8 +30,8 @@
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
   gap: 0;
-  width: 11.5cqw;
-  height: 16.5cqw;
+  width: 10.5cqw;
+  height: 16cqw;
   border-radius: 2cqw;
   background: rgba(255, 255, 255, var(--pip-opacity, .92));
   box-shadow: 0 0 0 .35cqw rgba(0, 0, 0, .28);
@@ -50,8 +50,8 @@
 
 /* Top-left upright, bottom-right rotated — the playing-card convention that
    lets you read the card from either end when it is fanned in a hand. */
-.card-face .pip-tl { top: 2.4cqw; left: 3.2cqw; }
-.card-face .pip-br { bottom: 2.4cqw; right: 3.2cqw; rotate: 180deg; }
+.card-face .pip-tl { top: 2cqw; left: 2.6cqw; }
+.card-face .pip-br { bottom: 2cqw; right: 2.6cqw; rotate: 180deg; }
 
 .card-face[data-pips="off"] .pip { display: none; }
 

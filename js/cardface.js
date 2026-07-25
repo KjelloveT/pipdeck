@@ -15,10 +15,13 @@ export const CARD_MM = { w: 63, h: 88 };
 
 /** Fractions of card width. Mirrored in css/card.css. */
 export const PIP = {
-  w: 0.115,
-  h: 0.165,
-  insetX: 0.032,
-  insetY: 0.024,
+  // Narrow enough that the badge only clips the first character or so of the
+  // card name — the top-left corner is the least destructive place to put it,
+  // since the mana cost (top right) and the rules text both stay clear.
+  w: 0.105,
+  h: 0.160,
+  insetX: 0.026,
+  insetY: 0.020,
   radius: 0.020,
   rankFont: 0.078,
   suitFont: 0.072,

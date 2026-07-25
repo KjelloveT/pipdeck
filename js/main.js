@@ -1,17 +1,23 @@
 /** Bootstrap: load saved state, build the deck grid, wire the toolbar. */
 
 import {
-  state, load, setName, addExtraSlot, removeEmptyExtras, clearAllCards, snapshot, hydrate,
+  state, load, setName, setCards, addExtraSlot, removeEmptyExtras, clearAllCards, snapshot, hydrate,
 } from './state.js';
+import * as scry from './scryfall.js';
 import * as deckView from './deck-view.js';
+import { openSearch } from './search.js';
 import { $, toast, downloadBlob, slugify } from './ui.js';
 
 load();
 
 deckView.init({
-  onSlotClick: (slotId) => openSearch(slotId),
-  onPoolDrop: (cardKey, slotId) => window.__pipdeckPoolDrop?.(cardKey, slotId),
+  onSlotClick: openSearch,
+  onPoolDrop: (cardKey, slotId) => poolDrop?.(cardKey, slotId),
 });
+
+/** Set by the pairing module once it loads; drag-and-drop from the pool. */
+let poolDrop = null;
+export function registerPoolDrop(fn) { poolDrop = fn; }
 
 /* ── deck name ───────────────────────────────────────────────────────────── */
 
@@ -59,8 +65,21 @@ const menuActions = {
   'load-json'() {
     $('#file-input').click();
   },
-  'fill-empty'() {
-    window.__pipdeckFillEmpty?.();
+  async 'fill-empty'() {
+    const empty = state.deck.filter((s) => !s.card);
+    if (!empty.length) return toast('Every slot already has a card.');
+    toast(`Fetching ${empty.length} random cards…`);
+    const pairs = [];
+    for (const slot of empty) {
+      try {
+        pairs.push([slot.id, await scry.randomCard('is:card -is:funny')]);
+      } catch (err) {
+        toast(err.message, 'error');
+        break;
+      }
+    }
+    setCards(pairs);
+    toast(`Filled ${pairs.length} slots.`);
   },
   clear() {
     if (confirm('Remove every Magic card from the deck? The playing cards stay.')) {
@@ -83,14 +102,7 @@ $('#file-input').addEventListener('change', async (e) => {
   e.target.value = '';
 });
 
-/* ── dialogs (wired by their own modules once loaded) ────────────────────── */
-
-let openSearchImpl = null;
-function openSearch(slotId) {
-  if (openSearchImpl) openSearchImpl(slotId);
-}
-
-export function registerSearch(fn) { openSearchImpl = fn; }
+/* ── dialogs ─────────────────────────────────────────────────────────────── */
 
 $('#btn-decklist').addEventListener('click', () => $('#dlg-decklist').showModal());
 $('#btn-export').addEventListener('click', () => $('#dlg-export').showModal());
