@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipdeck — one deck, two games</title>
+<meta name="description" content="Build a 52-card playing deck where every card is also a Magic: The Gathering card, then export print-ready proxies.">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/card.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-pips" aria-hidden="true"><i class="b">&spades;</i><i class="r">&hearts;</i><i class="r">&diams;</i><i class="b">&clubs;</i></span>
+    <div class="brand-text">
+      <h1>Pipdeck</h1>
+      <p>One deck, two games</p>
+    </div>
+  </div>
+
+  <nav class="toolbar">
+    <button type="button" class="btn" id="btn-decklist">Paste decklist</button>
+    <button type="button" class="btn btn-primary" id="btn-export">Export PDF</button>
+    <div class="menu-wrap">
+      <button type="button" class="btn btn-icon" id="btn-menu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions">&#8943;</button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-action="save-json">Save deck to file</button>
+        <button type="button" role="menuitem" data-action="load-json">Load deck from file</button>
+        <hr>
+        <button type="button" role="menuitem" data-action="fill-empty">Fill empty slots randomly</button>
+        <button type="button" role="menuitem" data-action="clear">Clear all cards</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="deckbar">
+  <div class="deckname-wrap">
+    <label class="sr-only" for="deck-name">Deck name</label>
+    <input type="text" id="deck-name" class="deckname" placeholder="Untitled deck" autocomplete="off" spellcheck="false">
+  </div>
+  <p class="deckstat" id="deck-stat"><span id="stat-filled">0</span> of <span id="stat-total">52</span> cards paired</p>
+</div>
+
+<main id="view-deck">
+  <div class="deck-grid" id="deck-grid"><!-- built by js/deck-view.js --></div>
+
+  <section class="extras" id="extras">
+    <div class="extras-head">
+      <h2>Extra slots</h2>
+      <p>A Magic deck is usually 60 cards. Add extras beyond the standard 52 — they print with a joker pip.</p>
+    </div>
+    <div class="extras-row" id="extras-row"></div>
+    <div class="extras-actions">
+      <button type="button" class="btn btn-sm" id="btn-add-slot">Add slot</button>
+      <button type="button" class="btn btn-sm" id="btn-add-8">Add 8 (make it 60)</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="btn-remove-empty-slots">Remove empty extras</button>
+    </div>
+  </section>
+</main>
+
+<footer class="sitefoot">
+  <p>
+    Card data and images from <a href="https://scryfall.com" target="_blank" rel="noopener noreferrer">Scryfall</a>.
+    Pipdeck is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.
+    Not approved or endorsed by Wizards. Magic: The Gathering and its card images are &copy; Wizards of the Coast LLC.
+    Proxies made here are for personal, non-commercial use.
+  </p>
+</footer>
+
+<!-- ─────────── card search dialog ─────────── -->
+<dialog id="dlg-search" class="dlg dlg-search">
+  <form method="dialog" class="dlg-close-form"><button class="dlg-close" aria-label="Close">&times;</button></form>
+  <div class="dlg-head">
+    <h2>Pair a Magic card with <span id="search-slot-label" class="slot-label-inline"></span></h2>
+  </div>
+  <div class="search-body">
+    <div class="search-left">
+      <label class="sr-only" for="search-input">Search Magic cards</label>
+      <input type="search" id="search-input" class="search-input" placeholder="Card name, or Scryfall syntax like t:goblin c:r" autocomplete="off" spellcheck="false">
+      <p class="search-hint" id="search-hint">Type at least two letters.</p>
+      <ul class="search-results" id="search-results"></ul>
+    </div>
+    <div class="search-right">
+      <div class="preview-card" id="search-preview"></div>
+      <div class="preview-meta" id="search-preview-meta"></div>
+      <button type="button" class="btn btn-primary btn-wide" id="btn-attach" disabled>Pair this card</button>
+      <button type="button" class="btn btn-ghost btn-wide" id="btn-detach" hidden>Remove current card</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ─────────── decklist dialog ─────────── -->
+<dialog id="dlg-decklist" class="dlg dlg-decklist">
+  <form method="dialog" class="dlg-close-form"><button class="dlg-close" aria-label="Close">&times;</button></form>
+  <div class="dlg-head">
+    <h2>Paste a decklist</h2>
+    <p>Arena, MTGO and plain text all work. Set codes and collector numbers pin the exact printing.</p>
+  </div>
+  <div class="decklist-body">
+    <textarea id="decklist-input" class="decklist-input" spellcheck="false" placeholder="4 Lightning Bolt&#10;4 Llanowar Elves (M19) 314&#10;2x Sol Ring&#10;&#10;Sideboard&#10;3 Pyroblast"></textarea>
+    <div class="decklist-actions">
+      <p class="decklist-count" id="decklist-count"></p>
+      <button type="button" class="btn btn-primary" id="btn-resolve">Look up cards</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ─────────── pairing dialog ─────────── -->
+<dialog id="dlg-pairing" class="dlg dlg-pairing">
+  <form method="dialog" class="dlg-close-form"><button class="dlg-close" aria-label="Close">&times;</button></form>
+  <div class="dlg-head">
+    <h2>Pair decklist with deck</h2>
+    <p id="pairing-summary"></p>
+  </div>
+  <div class="pairing-body">
+    <div class="pairing-controls">
+      <label for="pair-order">Auto-pair order</label>
+      <select id="pair-order">
+        <option value="list">Decklist order</option>
+        <option value="cmc">Mana value, cheapest on low ranks</option>
+        <option value="name">Card name, A–Z</option>
+      </select>
+      <label class="check"><input type="checkbox" id="pair-overwrite"> Overwrite slots that already have a card</label>
+      <button type="button" class="btn btn-primary" id="btn-autopair">Auto-pair</button>
+    </div>
+    <div id="pairing-report" class="pairing-report"></div>
+    <div id="pairing-pool" class="pairing-pool"></div>
+  </div>
+</dialog>
+
+<!-- ─────────── export dialog ─────────── -->
+<dialog id="dlg-export" class="dlg dlg-export">
+  <form method="dialog" class="dlg-close-form"><button class="dlg-close" aria-label="Close">&times;</button></form>
+  <div class="dlg-head">
+    <h2>Export print-ready PDF</h2>
+    <p>Cards are placed at exactly 63 &times; 88 mm, nine to a page, with crop marks.</p>
+  </div>
+  <div class="export-body">
+    <div class="export-options">
+      <label>Paper
+        <select id="opt-paper">
+          <option value="a4">A4</option>
+          <option value="letter">US Letter</option>
+        </select>
+      </label>
+      <label>Image quality
+        <select id="opt-quality">
+          <option value="jpeg">JPEG — smaller file</option>
+          <option value="png">PNG — maximum quality</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="opt-pips" checked> Print suit and rank pips</label>
+      <label>Pip size <output id="out-pipsize">100%</output>
+        <input type="range" id="opt-pipsize" min="60" max="150" value="100" step="5">
+      </label>
+      <label>Pip opacity <output id="out-pipopacity">92%</output>
+        <input type="range" id="opt-pipopacity" min="40" max="100" value="92" step="2">
+      </label>
+      <label class="check"><input type="checkbox" id="opt-cropmarks" checked> Crop marks</label>
+      <label class="check"><input type="checkbox" id="opt-backs"> Include backs of double-faced cards</label>
+    </div>
+    <div class="export-preview">
+      <h3>Preview</h3>
+      <div class="preview-card" id="export-preview"></div>
+      <p class="export-note" id="export-note"></p>
+      <button type="button" class="btn btn-primary btn-wide" id="btn-make-pdf">Generate PDF</button>
+      <div class="progress" id="export-progress" hidden>
+        <div class="progress-bar"><span id="export-progress-fill"></span></div>
+        <p id="export-progress-text"></p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast-stack" id="toasts" aria-live="polite"></div>
+<input type="file" id="file-input" accept="application/json,.json" hidden>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

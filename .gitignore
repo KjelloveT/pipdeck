@@ -1,0 +1,14 @@
+# editors / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# local scratch
+*.local
+/tmp/
+/out/
+
+# exported decks and PDFs, if generated into the repo by accident
+*.pipdeck.json
+*.pdf
