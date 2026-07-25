@@ -134,6 +134,13 @@ async function cached(key) {
 const nameKey = (name) => `name:${name.trim().toLowerCase()}`;
 const printKey = (set, cn) => `print:${String(set).toLowerCase()}:${String(cn).toLowerCase()}`;
 
+/**
+ * `/cards/collection` rejects full split and double-faced names — send it
+ * "Fire", not "Fire // Ice", even though `/cards/named` accepts both. Arena
+ * exports the full name, so decklists hit this constantly.
+ */
+const firstFace = (name) => String(name).split('//')[0].trim();
+
 /* ── shaping Scryfall's payload into what we store ───────────────────────── */
 
 /**
@@ -260,7 +267,7 @@ export async function resolveMany(entries, onProgress) {
     const identifiers = batch.map(({ entry }) =>
       entry.set && entry.collectorNumber
         ? { set: entry.set.toLowerCase(), collector_number: String(entry.collectorNumber) }
-        : { name: entry.name },
+        : { name: firstFace(entry.name) },
     );
 
     let data;
@@ -285,8 +292,14 @@ export async function resolveMany(entries, onProgress) {
     }
 
     for (const { index, entry, key } of batch) {
-      const card = byPrintKey.get(key) ?? byNameKey.get(nameKey(entry.name ?? ''))
-        ?? cards.find((c) => c.name.toLowerCase().startsWith(`${(entry.name ?? '').toLowerCase()} //`));
+      // A list that says "Delver of Secrets" gets back
+      // "Delver of Secrets // Insectile Aberration", so fall back to a
+      // first-face match before declaring the entry unresolved.
+      const card = byPrintKey.get(key)
+        ?? byNameKey.get(nameKey(entry.name ?? ''))
+        ?? byNameKey.get(nameKey(firstFace(entry.name ?? '')))
+        ?? cards.find((c) =>
+          c.name.toLowerCase().startsWith(`${firstFace(entry.name ?? '').toLowerCase()} //`));
       if (card) {
         found.set(index, card);
         await cache(card, key);

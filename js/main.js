@@ -6,18 +6,16 @@ import {
 import * as scry from './scryfall.js';
 import * as deckView from './deck-view.js';
 import { openSearch } from './search.js';
+import { openDecklist, placeFromPool } from './pairing.js';
+import { openExport } from './export-ui.js';
 import { $, toast, downloadBlob, slugify } from './ui.js';
 
 load();
 
 deckView.init({
   onSlotClick: openSearch,
-  onPoolDrop: (cardKey, slotId) => poolDrop?.(cardKey, slotId),
+  onPoolDrop: placeFromPool,
 });
-
-/** Set by the pairing module once it loads; drag-and-drop from the pool. */
-let poolDrop = null;
-export function registerPoolDrop(fn) { poolDrop = fn; }
 
 /* ── deck name ───────────────────────────────────────────────────────────── */
 
@@ -104,5 +102,5 @@ $('#file-input').addEventListener('change', async (e) => {
 
 /* ── dialogs ─────────────────────────────────────────────────────────────── */
 
-$('#btn-decklist').addEventListener('click', () => $('#dlg-decklist').showModal());
-$('#btn-export').addEventListener('click', () => $('#dlg-export').showModal());
+$('#btn-decklist').addEventListener('click', openDecklist);
+$('#btn-export').addEventListener('click', openExport);
