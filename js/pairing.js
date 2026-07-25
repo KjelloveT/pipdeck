@@ -88,11 +88,26 @@ btnResolve.addEventListener('click', async () => {
 
 /* ── pairing dialog ──────────────────────────────────────────────────────── */
 
-function reportLine(kind, html) {
+/**
+ * Report lines are assembled as nodes, not markup: the text quotes back lines
+ * the user pasted, and the CSP forbids the inline style attributes a markup
+ * version would want.
+ */
+function reportLine(kind, ...nodes) {
   const div = document.createElement('div');
   div.className = `report-line ${kind}`;
-  div.innerHTML = html;
+  div.append(...nodes);
   return div;
+}
+
+function bulletList(items) {
+  const ul = document.createElement('ul');
+  ul.append(...items.map((text) => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
+  return ul;
 }
 
 function renderReport({ missing = [], ignored = [], requested = 0 } = {}) {
@@ -100,13 +115,12 @@ function renderReport({ missing = [], ignored = [], requested = 0 } = {}) {
   const lines = [];
 
   lines.push(reportLine('ok',
-    `Resolved <strong style="display:inline">${resolved}</strong> of ${requested} cards (${pool.length} distinct).`));
+    `Resolved ${resolved} of ${requested} cards (${pool.length} distinct).`));
 
   if (missing.length) {
     lines.push(reportLine('warn',
-      `Scryfall could not find ${missing.length} entr${missing.length === 1 ? 'y' : 'ies'}:<ul>${
-        missing.map((m) => `<li>${escapeHtml(m.raw ?? m.name)}</li>`).join('')
-      }</ul>`));
+      `Scryfall could not find ${missing.length} entr${missing.length === 1 ? 'y' : 'ies'}:`,
+      bulletList(missing.map((m) => m.raw ?? m.name))));
   }
   if (ignored.length) {
     lines.push(reportLine('warn',
@@ -121,11 +135,6 @@ function renderReport({ missing = [], ignored = [], requested = 0 } = {}) {
   }
 
   reportEl.replaceChildren(...lines);
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 /** How many copies of a card are already sitting in the deck. */

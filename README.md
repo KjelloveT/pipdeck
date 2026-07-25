@@ -21,8 +21,9 @@ has, play a game of Magic with the same cards.
 - Export a PDF laid out nine cards to a page at exactly 63 × 88 mm, with crop
   marks. Print, cut, sleeve.
 
-Everything runs in the browser. There is no account, no server and no database —
-your deck lives in `localStorage`, and you can save it to a file.
+Everything runs in the browser. There is no account, no server, no database and
+no dependencies — your deck lives in `localStorage`, and you can save it to a
+file.
 
 ## Running it locally
 

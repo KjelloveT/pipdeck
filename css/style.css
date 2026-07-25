@@ -248,7 +248,8 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 20px 64px; }
 
 .search-right { display: flex; flex-direction: column; gap: 10px; }
 .preview-meta { font-size: 12px; color: var(--text-faint); min-height: 3em; }
-.preview-meta strong { display: block; color: var(--text-dim); font-weight: 550; }
+.preview-meta p { margin: 0; }
+.preview-meta .meta-name { color: var(--text); font-weight: 600; font-size: 13px; }
 
 /* decklist dialog */
 .dlg-decklist { width: min(720px, 94vw); }

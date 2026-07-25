@@ -70,7 +70,13 @@ const menuActions = {
     const pairs = [];
     for (const slot of empty) {
       try {
-        pairs.push([slot.id, await scry.randomCard('is:card -is:funny')]);
+        // A handful of cards have no image; take the next one rather than
+        // leaving a blank in the middle of the deck.
+        let card = null;
+        for (let tries = 0; tries < 3 && !card?.image_png; tries += 1) {
+          card = await scry.randomCard('-is:funny -t:token');
+        }
+        if (card?.image_png) pairs.push([slot.id, card]);
       } catch (err) {
         toast(err.message, 'error');
         break;

@@ -13,7 +13,7 @@
   },
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/assets/*", "/css/*", "/js/*", "/vendor/*"]
+    "exclude": ["/assets/*", "/css/*", "/js/*"]
   },
   "responseOverrides": {
     "404": { "rewrite": "/index.html" }

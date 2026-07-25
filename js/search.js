@@ -95,20 +95,24 @@ function show(card) {
   selected = card;
   hint.textContent = '';
   preview.replaceChildren(renderCardPreview(card));
-  meta.innerHTML = '';
 
-  const line = (label, value) => {
-    if (!value) return;
+  // textContent throughout: card names are third-party data, and the CSP
+  // forbids the inline style attributes an innerHTML version would want.
+  const line = (text, className = '') => {
+    if (!text) return null;
     const p = document.createElement('p');
-    p.style.margin = '0';
-    p.innerHTML = `<strong>${label}</strong>${value}`;
-    meta.append(p);
+    if (className) p.className = className;
+    p.textContent = text;
+    return p;
   };
-  line('', `<span style="color:var(--text)">${card.name}</span>`);
-  line('', card.type_line);
-  line('', `${card.set_name} · #${card.collector_number}`);
-  if (card.artist) line('', `Illustrated by ${card.artist}`);
-  if (card.back) line('', 'Double-faced — the back prints as a second card.');
+
+  meta.replaceChildren(...[
+    line(card.name, 'meta-name'),
+    line(card.type_line),
+    line(`${card.set_name} · #${card.collector_number}`),
+    line(card.artist && `Illustrated by ${card.artist}`),
+    line(card.back && 'Double-faced — the back prints as a second card.'),
+  ].filter(Boolean));
 
   btnAttach.disabled = false;
   btnPrintings.hidden = false;

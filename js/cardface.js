@@ -179,13 +179,13 @@ export async function renderFaceToCanvas(slot, opts = {}) {
   canvas.height = CARD_PX.h;
   const ctx = canvas.getContext('2d');
 
+  // Scryfall's png has rounded, *transparent* corners. Without a white base
+  // those corners come out black once the canvas is flattened to JPEG.
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, CARD_PX.w, CARD_PX.h);
+
   const url = o.face === 'back' ? slot.card?.back?.image_png : slot.card?.image_png;
-  if (url) {
-    drawCover(ctx, await loadImage(url));
-  } else {
-    ctx.fillStyle = '#f4f1ea';
-    ctx.fillRect(0, 0, CARD_PX.w, CARD_PX.h);
-  }
+  if (url) drawCover(ctx, await loadImage(url));
 
   if (o.pips) {
     drawPip(ctx, slot, 'tl', o);

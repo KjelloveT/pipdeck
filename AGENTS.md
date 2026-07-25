@@ -17,9 +17,17 @@ framework, no `package.json`, no transpiling. `output_location` in the Azure
 workflow is `""` because the repo root *is* the site. If you find yourself
 wanting a build step, that is a signal to simplify the code instead.
 
-**No CDNs.** Any third-party script must be committed to `vendor/`. A CDN would
-force `script-src` open in the CSP, and the whole point of the config below is
-that it stays tight.
+**No dependencies at all, currently.** There is no `vendor/` directory and
+nothing is loaded from a CDN — a CDN would force `script-src` open in the CSP,
+and the whole point of the config below is that it stays tight. If a third-party
+script ever genuinely earns its place, commit it to `vendor/` rather than
+linking it.
+
+This is why `js/pdf.js` contains a small PDF writer instead of using jsPDF. The
+document Pipdeck produces is only images on a grid plus a few hairlines: JPEG
+data embeds directly with `/DCTDecode`, and the browser's own
+`CompressionStream('deflate')` provides `/FlateDecode` for the lossless path.
+That was a better trade than a 350 kB vendored blob.
 
 **CSP is enforced.** `staticwebapp.config.json` sets a real (not report-only)
 Content-Security-Policy. Adding any new external host — an image source, an API,
@@ -52,6 +60,21 @@ Read <https://scryfall.com/docs/api> before touching `js/scryfall.js`.
   that would take this outside personal-use proxying under the Fan Content
   Policy.
 
+### Scryfall gotchas, found the hard way
+
+- **`/cards/collection` rejects full split and double-faced names.** Send
+  `"Fire"`, not `"Fire // Ice"` — even though `/cards/named?exact=` accepts the
+  full name happily. Arena exports the full name, so this hits nearly every
+  pasted decklist. `firstFace()` in `js/scryfall.js` handles it.
+- **Results come back in a different order than you asked for**, and Scryfall
+  deduplicates identifiers that resolve to the same card. Match returned cards
+  back to your entries by name and printing, never by array position.
+- **A name-only lookup can return a longer name**: ask for "Delver of Secrets",
+  get "Delver of Secrets // Insectile Aberration". Fall back to a first-face
+  prefix match before declaring an entry unresolved.
+- **The `png` image has rounded, transparent corners.** Flatten it onto white
+  before encoding to JPEG or those corners print black.
+
 ## Print geometry
 
 These numbers are load-bearing. A Magic card is **63 × 88 mm**. Scryfall's `png`
@@ -78,7 +101,8 @@ PDF.
 | `js/search.js` | Search dialog. |
 | `js/decklist.js` | Decklist text → identifiers. Pure, unit-testable. |
 | `js/pairing.js` | Bulk pairing dialog. |
-| `js/pdf.js` | Canvas → jsPDF, page layout, crop marks. |
+| `js/pdf.js` | Minimal PDF writer, page layout, crop marks. |
+| `js/export-ui.js` | Export dialog: pip tuning, preview, progress. |
 | `js/ui.js` | Toasts, download, small helpers. |
 
 ## Testing
@@ -92,8 +116,19 @@ There is no test runner. Verify by hand:
    `/cards/collection` request, not sixty.
 4. Export a PDF and measure a card in the PDF viewer: it must be exactly
    63 × 88 mm.
-5. After deploying, open the console on the live URL and check for CSP
-   violations — that is the usual local-vs-hosted breakage.
+5. CSP violations are the usual local-vs-hosted breakage, and a plain
+   `http.server` will not catch them. Serve the site with the headers from
+   `staticwebapp.config.json` applied, then listen for violations:
+
+   ```js
+   addEventListener('securitypolicyviolation', e =>
+     console.warn(e.violatedDirective, e.blockedURI));
+   ```
+
+   The trap to watch for is `style-src 'self'`: assigning `el.style.width` is
+   fine, but an inline `style="..."` attribute injected through `innerHTML` is
+   blocked. Build nodes and set `textContent` instead — which you want anyway,
+   since card names and pasted decklist text are not yours.
 
 ## Changelog
 
