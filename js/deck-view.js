@@ -26,7 +26,9 @@ function slotButton(slot) {
   caption.className = 'slot-caption';
   caption.textContent = slot.card ? slot.card.name : slotPip(slot);
 
-  btn.append(renderFace(slot, { pips: true }), caption);
+  // The grid shows exactly what will print, so pip changes are visible without
+  // reopening the export dialog.
+  btn.append(renderFace(slot, state.export), caption);
   btn.addEventListener('click', () => onSlotClick(slot.id));
   return btn;
 }

@@ -17,6 +17,9 @@ export const state = {
     paper: 'a4',
     quality: 'jpeg',
     pips: true,
+    pipLayout: 'overlay',   // 'overlay' | 'frame'
+    pipCount: 2,            // 2 badges in opposite corners, or 1
+    pipCorner: 'tr',        // corner of the first badge; the second is opposite
     pipSize: 100,
     pipOpacity: 92,
     cropMarks: true,

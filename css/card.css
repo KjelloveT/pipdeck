@@ -1,35 +1,40 @@
 /* The card face — the heart of the idea.
  *
- * Everything inside a .card-face is sized in `cqw` (1cqw = 1% of the card's
- * width), so the same geometry holds at thumbnail size on screen and at
- * 744 px on the print canvas. The numbers below are mirrored as fractions in
- * js/cardface.js (PIP geometry) — change them together.
+ * Descendants of .card-face are sized in `cqw` (1cqw = 1% of the card's width),
+ * so the same geometry holds at thumbnail size on screen and at 744 px on the
+ * print canvas. The numbers are mirrored as fractions in js/cardface.js
+ * (PIP and FRAME) — change them together.
+ *
+ * IMPORTANT: an element cannot query itself. `cqw` on .card-face itself
+ * silently falls back to the viewport, which is not what you want. Properties
+ * on .card-face must use % or px; only its children may use cqw.
  */
 
 .card-face {
   container-type: inline-size;
   position: relative;
   aspect-ratio: 744 / 1040;
-  border-radius: 4.4cqw;              /* real MTG corner radius, ~3mm of 63mm */
+  /* ~2.8 mm, matching a real card. Split per axis so the corner stays circular
+     rather than elliptical — and % here is self-referential-safe, cqw is not. */
+  border-radius: 4.4% / 3.15%;
   overflow: hidden;
   background: #0a0c0f;
   user-select: none;
 }
 
-.card-face img {
+.card-face > img {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: cover;
   display: block;
 }
 
-/* ── pip badges ──────────────────────────────────────────────────────────── */
+/* ── overlay layout: pip badges over the art ─────────────────────────────── */
 
 .card-face .pip {
   position: absolute;
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
-  gap: 0;
   width: 10.5cqw;
   height: 16cqw;
   border-radius: 2cqw;
@@ -38,22 +43,64 @@
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 700;
   line-height: 1;
-  transform-origin: center;
   scale: var(--pip-scale, 1);
 }
 
 .card-face .pip .rank { font-size: 7.8cqw; letter-spacing: -.03em; }
 .card-face .pip .suit { font-size: 7.2cqw; margin-top: .6cqw; }
+.card-face .pip .rank:only-child,
+.card-face .pip .suit:only-child { font-size: 9cqw; margin-top: 0; }
 
 .card-face .pip.red   { color: #c8102e; }
 .card-face .pip.black { color: #101216; }
 
-/* Top-left upright, bottom-right rotated — the playing-card convention that
-   lets you read the card from either end when it is fanned in a hand. */
-.card-face .pip-tl { top: 2cqw; left: 2.6cqw; }
-.card-face .pip-br { bottom: 2cqw; right: 2.6cqw; rotate: 180deg; }
+.card-face .pip-tl { top: 2cqw;    left: 2.6cqw; }
+.card-face .pip-tr { top: 2cqw;    right: 2.6cqw; }
+.card-face .pip-bl { bottom: 2cqw; left: 2.6cqw; }
+.card-face .pip-br { bottom: 2cqw; right: 2.6cqw; }
 
-.card-face[data-pips="off"] .pip { display: none; }
+/* One of a pair is upside down, so the card reads from either end when fanned. */
+.card-face .pip.is-rotated { rotate: 180deg; }
+
+/* ── frame layout: art shrunk, pips on their own strips ──────────────────── */
+
+.card-face[data-layout="frame"] {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.card-face .fstrip {
+  flex: 0 0 calc(8.5% * var(--pip-scale, 1));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4.5cqw;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  line-height: 1;
+  /* FRAME.strip * 1040 * FRAME.font / 744 = 0.085 * 1040 * 0.62 / 744 */
+  font-size: calc(7.37cqw * var(--pip-scale, 1));
+}
+.card-face .fstrip-bottom { rotate: 180deg; }
+.card-face .fpip.red   { color: #c8102e; }
+.card-face .fpip.black { color: #101216; }
+
+.card-face .fart {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2.2cqw;
+}
+.card-face .fart img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto; height: auto;
+  object-fit: contain;
+  display: block;
+}
 
 /* ── slot chrome ─────────────────────────────────────────────────────────── */
 
@@ -74,8 +121,16 @@
 .card-face.is-empty {
   background:
     radial-gradient(120% 100% at 50% 0%, #232a34 0%, #171b22 60%, #12151a 100%);
-  border: .9cqw dashed #39424f;
   display: flex; align-items: center; justify-content: center;
+}
+/* The dashed edge lives on a pseudo-element so it can use cqw and scale with
+   the card — a border on .card-face itself cannot. */
+.card-face.is-empty::before {
+  content: '';
+  position: absolute; inset: 0;
+  border: 1cqw dashed #39424f;
+  border-radius: inherit;
+  pointer-events: none;
 }
 .card-face.is-empty .empty-pip {
   display: flex; flex-direction: column; align-items: center; gap: 1cqw;
@@ -84,11 +139,11 @@
 }
 .card-face.is-empty .empty-pip .rank { font-size: 26cqw; }
 .card-face.is-empty .empty-pip .suit { font-size: 22cqw; }
+.card-face.is-empty .empty-pip .suit:only-child { font-size: 34cqw; }
 .card-face.is-empty .empty-pip.red   { color: #b8433a; }
 .card-face.is-empty .empty-pip.black { color: #7d8798; }
-.card-face.is-empty .pip { display: none; }
 
-.slot:hover .card-face.is-empty { border-color: var(--felt); }
+.slot:hover .card-face.is-empty::before { border-color: var(--felt); }
 
 /* the drop target state used while dragging a card from the pairing pool */
 .slot.drop-target .card-face { outline: 2px solid var(--felt); outline-offset: 2px; }

@@ -291,6 +291,13 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 20px 64px; }
 .export-options { display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
 .export-options > label { display: flex; flex-direction: column; gap: 6px; color: var(--text-dim); }
 .export-options > label.check { flex-direction: row; align-items: center; color: var(--text); }
+.opt-group {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 12px 0 12px 12px;
+  border-left: 2px solid var(--line);
+}
+.opt-group[hidden] { display: none; }
+.export-options label:has(:disabled) { opacity: .45; }
 .export-options select {
   font: inherit; color: var(--text); background: var(--bg-sunken);
   border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 7px 9px;

@@ -24,6 +24,22 @@
   costs no requests.
 - Azure Static Web Apps deployment with a strict Content-Security-Policy.
 
+### Changed
+- Pips now default to the **top-right and bottom-left** corners.
+- Pip placement is adjustable: pick which corner the first badge sits in, and
+  whether there are two badges in opposite corners or only one.
+- New **framed** layout as an alternative to the overlay: the Magic art is
+  shrunk and the pips get their own strips above and below it, so nothing on the
+  card is covered at all.
+- The deck grid now previews the chosen pip settings, so you can see the effect
+  without reopening the export dialog.
+
+### Fixed
+- Card corners were far too round. `border-radius` was given in `cqw`, but an
+  element cannot be its own query container, so the unit resolved against the
+  viewport instead of the card — 19 px of rounding on a 93 px card. The same bug
+  made the dashed edge on empty slots much too thick.
+
 ### Notes
 - The PDF is written directly rather than through a library. The document is
   only images on a grid plus hairlines, so `/DCTDecode` and `CompressionStream`

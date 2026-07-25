@@ -154,11 +154,36 @@
         </select>
       </label>
       <label class="check"><input type="checkbox" id="opt-pips" checked> Print suit and rank pips</label>
+
+      <label>Pip layout
+        <select id="opt-piplayout">
+          <option value="overlay">Overlay &mdash; pips on top of the art</option>
+          <option value="frame">Framed &mdash; art shrunk, pips on their own strips</option>
+        </select>
+      </label>
+
+      <div class="opt-group" id="group-overlay">
+        <label>Corner
+          <select id="opt-pipcorner">
+            <option value="tr">Top right</option>
+            <option value="tl">Top left</option>
+            <option value="bl">Bottom left</option>
+            <option value="br">Bottom right</option>
+          </select>
+        </label>
+        <label>How many
+          <select id="opt-pipcount">
+            <option value="2">Two, in opposite corners</option>
+            <option value="1">One only</option>
+          </select>
+        </label>
+        <label>Pip opacity <output id="out-pipopacity">92%</output>
+          <input type="range" id="opt-pipopacity" min="40" max="100" value="92" step="2">
+        </label>
+      </div>
+
       <label>Pip size <output id="out-pipsize">100%</output>
         <input type="range" id="opt-pipsize" min="60" max="150" value="100" step="5">
-      </label>
-      <label>Pip opacity <output id="out-pipopacity">92%</output>
-        <input type="range" id="opt-pipopacity" min="40" max="100" value="92" step="2">
       </label>
       <label class="check"><input type="checkbox" id="opt-cropmarks" checked> Crop marks</label>
       <label class="check"><input type="checkbox" id="opt-backs"> Include backs of double-faced cards</label>

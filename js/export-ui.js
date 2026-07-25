@@ -18,6 +18,9 @@ const CONTROLS = [
   ['#opt-paper', 'paper', 'value'],
   ['#opt-quality', 'quality', 'value'],
   ['#opt-pips', 'pips', 'checked'],
+  ['#opt-piplayout', 'pipLayout', 'value'],
+  ['#opt-pipcorner', 'pipCorner', 'value'],
+  ['#opt-pipcount', 'pipCount', 'number'],
   ['#opt-pipsize', 'pipSize', 'number'],
   ['#opt-pipopacity', 'pipOpacity', 'number'],
   ['#opt-cropmarks', 'cropMarks', 'checked'],
@@ -50,11 +53,17 @@ function refresh() {
   $('#out-pipsize').textContent = `${o.pipSize}%`;
   $('#out-pipopacity').textContent = `${o.pipOpacity}%`;
 
+  // Corner, count and opacity only mean anything when the pips sit on the art.
+  const overlay = o.pips && o.pipLayout === 'overlay';
+  $('#group-overlay').hidden = !overlay;
+  $('#opt-piplayout').disabled = !o.pips;
+  $('#opt-pipsize').disabled = !o.pips;
+
   const slots = printable();
   const sample = slots[0];
   previewEl.replaceChildren(
     sample
-      ? renderFace(sample, { pips: o.pips, pipSize: o.pipSize, pipOpacity: o.pipOpacity, lazy: false })
+      ? renderFace(sample, { ...o, lazy: false })
       : Object.assign(document.createElement('p'), {
           className: 'export-note',
           textContent: 'Pair at least one card to see a preview.',

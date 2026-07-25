@@ -83,11 +83,25 @@ only image size to use for export (`large` and `normal` are too small).
 
 Pip geometry lives in two places that must agree:
 
-- `PIP` in `js/cardface.js` — fractions of card width, used by the canvas path
+- `PIP` and `FRAME` in `js/cardface.js` — fractions of card width (or height,
+  for `FRAME.strip`), used by the canvas path
 - `css/card.css` — the same fractions as `cqw` units, used by the DOM path
 
 Change them together, and check the result in both the deck grid and a generated
-PDF.
+PDF. Where the two bases differ, convert explicitly and leave the arithmetic in
+a comment — the frame strip font is `FRAME.strip * 1040 * FRAME.font / 744`,
+which is why the CSS says `7.37cqw` rather than something rounder.
+
+**The `cqw` trap.** An element cannot be its own query container. `cqw` used on
+`.card-face` itself silently resolves against the *viewport*, not the card — it
+does not error, it just produces a wrong number that looks fine on a big preview
+and absurd on a thumbnail. This shipped once: `border-radius: 4.4cqw` came out
+at 19 px on a 93 px card instead of 4 px.
+
+So: on `.card-face` itself use `%` or `px`; only its descendants may use `cqw`.
+For border-radius, `4.4% / 3.15%` gives the same circular ~2.8 mm corner and is
+self-referential-safe. Where a descendant is needed purely to make `cqw` work —
+the dashed empty-slot edge — use a `::before`.
 
 ## File map
 
