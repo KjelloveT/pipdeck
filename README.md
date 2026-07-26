@@ -17,6 +17,9 @@ has, play a game of Magic with the same cards.
 - Paste an existing decklist (Arena, MTGO or plain text) and pair the whole
   thing at once — auto-pair by decklist order or by mana value, then drag
   individual cards where you want them.
+- Sort the deck by mana value, rarity, legendary status or name, so the cards
+  worth noticing land on the aces and face cards. Drag any two cards onto each
+  other to swap them by hand.
 - Expand past 52 with extra slots if your deck needs 60.
 - Export a PDF laid out nine cards to a page at exactly 63 × 88 mm, with crop
   marks. Print, cut, sleeve.

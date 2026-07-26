@@ -29,6 +29,7 @@
         <button type="button" role="menuitem" data-action="save-json">Save deck to file</button>
         <button type="button" role="menuitem" data-action="load-json">Load deck from file</button>
         <hr>
+        <button type="button" role="menuitem" data-action="sort">Sort the deck&hellip;</button>
         <button type="button" role="menuitem" data-action="fill-empty">Fill empty slots randomly</button>
         <button type="button" role="menuitem" data-action="clear">Clear all cards</button>
       </div>
@@ -129,6 +130,30 @@
     </div>
     <div id="pairing-report" class="pairing-report"></div>
     <div id="pairing-pool" class="pairing-pool"></div>
+  </div>
+</dialog>
+
+<!-- ─────────── sort dialog ─────────── -->
+<dialog id="dlg-sort" class="dlg dlg-sort">
+  <form method="dialog" class="dlg-close-form"><button class="dlg-close" aria-label="Close">&times;</button></form>
+  <div class="dlg-head">
+    <h2>Sort the deck</h2>
+    <p>Moves the cards you have already paired onto different playing cards. Ranks run
+       A, K, Q, J, 10 down to 2, across all four suits at each rank, so the best cards
+       land where you notice them. Empty slots fall to the bottom.</p>
+  </div>
+  <div class="sort-body">
+    <label>Sort by
+      <select id="opt-sortkey"></select>
+    </label>
+    <label>Put the best cards on
+      <select id="opt-sortdir">
+        <option value="high">Aces and face cards</option>
+        <option value="low">The low ranks instead</option>
+      </select>
+    </label>
+    <p class="sort-note" id="sort-note"></p>
+    <button type="button" class="btn btn-primary btn-wide" id="btn-sort">Sort deck</button>
   </div>
 </dialog>
 

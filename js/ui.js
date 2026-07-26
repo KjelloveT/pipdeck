@@ -5,13 +5,36 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 let toastStack;
 
-export function toast(message, kind = 'info', ms = 3200) {
+/**
+ * @param {string} message
+ * @param {'info'|'error'} [kind]
+ * @param {{ms?: number, action?: {label: string, onClick: () => void}}} [opts]
+ *   `action` adds a button to the toast — used for undoing something that
+ *   rewrote more than the user can comfortably put back by hand.
+ */
+export function toast(message, kind = 'info', opts = {}) {
+  const { ms = 3200, action } = opts;
   toastStack ??= $('#toasts');
+
   const el = document.createElement('div');
   el.className = `toast ${kind === 'error' ? 'error' : ''}`;
-  el.textContent = message;
+  el.append(document.createTextNode(message));
+
+  if (action) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-action';
+    btn.textContent = action.label;
+    btn.addEventListener('click', () => {
+      action.onClick();
+      el.remove();
+    });
+    el.append(btn);
+    el.classList.add('has-action');
+  }
+
   toastStack.append(el);
-  setTimeout(() => el.remove(), ms);
+  setTimeout(() => el.remove(), action ? Math.max(ms, 8000) : ms);
 }
 
 export function downloadBlob(blob, filename) {

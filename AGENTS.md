@@ -125,6 +125,7 @@ the dashed empty-slot edge — use a `::before`.
 | `js/search.js` | Search dialog. |
 | `js/decklist.js` | Decklist text → identifiers. Pure, unit-testable. |
 | `js/pairing.js` | Bulk pairing dialog. |
+| `js/sort.js` | Rearranging an already-paired deck. Pure comparators plus one level of undo. |
 | `js/pdf.js` | Minimal PDF writer, page layout, crop marks. |
 | `js/export-ui.js` | Export dialog: pip tuning, preview, progress. |
 | `js/ui.js` | Toasts, download, small helpers. |

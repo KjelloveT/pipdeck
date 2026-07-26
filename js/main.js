@@ -8,6 +8,7 @@ import * as deckView from './deck-view.js';
 import { openSearch } from './search.js';
 import { openDecklist, placeFromPool } from './pairing.js';
 import { openExport } from './export-ui.js';
+import { SORT_KEYS, sortDeck, undoSort } from './sort.js';
 import { $, toast, downloadBlob, slugify } from './ui.js';
 
 load();
@@ -63,6 +64,10 @@ const menuActions = {
   'load-json'() {
     $('#file-input').click();
   },
+  sort() {
+    if (!state.deck.some((s) => s.card)) return toast('Pair some cards first.');
+    $('#dlg-sort').showModal();
+  },
   async 'fill-empty'() {
     const empty = state.deck.filter((s) => !s.card);
     if (!empty.length) return toast('Every slot already has a card.');
@@ -110,3 +115,23 @@ $('#file-input').addEventListener('change', async (e) => {
 
 $('#btn-decklist').addEventListener('click', openDecklist);
 $('#btn-export').addEventListener('click', openExport);
+
+/* ── sort dialog ─────────────────────────────────────────────────────────── */
+
+const sortKey = $('#opt-sortkey');
+sortKey.append(...Object.entries(SORT_KEYS).map(([value, { label }]) =>
+  Object.assign(document.createElement('option'), { value, textContent: label })));
+
+const showSortNote = () => { $('#sort-note').textContent = SORT_KEYS[sortKey.value]?.note ?? ''; };
+sortKey.addEventListener('change', showSortNote);
+showSortNote();
+
+$('#btn-sort').addEventListener('click', () => {
+  const moved = sortDeck(sortKey.value, $('#opt-sortdir').value === 'high');
+  $('#dlg-sort').close();
+  if (!moved) return toast('There was nothing to sort.');
+  // Sorting rewrites every slot, so hand back a way out of it.
+  toast(`Sorted ${moved} cards by ${SORT_KEYS[sortKey.value].label.toLowerCase()}.`, 'info', {
+    action: { label: 'Undo', onClick: () => { undoSort(); toast('Put back.'); } },
+  });
+});
