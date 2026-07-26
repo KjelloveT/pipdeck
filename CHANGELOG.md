@@ -25,9 +25,15 @@
 - Azure Static Web Apps deployment with a strict Content-Security-Policy.
 
 ### Changed
-- Pips now default to the **top-right and bottom-left** corners.
-- Pip placement is adjustable: pick which corner the first badge sits in, and
-  whether there are two badges in opposite corners or only one.
+- Pips are laid out horizontally — rank beside suit, "A♠" — and the badge sizes
+  itself to its text, so "10♦" gets the room it needs and "A♠" stays compact.
+- Default placement is the **left edge, top and bottom**. The bottom badge sits
+  as low as it goes, over the collector line; the top one is pushed down clear
+  of the card name, onto the art, where it costs less.
+- Pip position is adjustable in millimetres: distance in from the side, and
+  separate distances for the top and bottom badges from their own edges.
+- Eight placements to choose from — either edge, either diagonal, or a single
+  badge in any one corner.
 - New **framed** layout as an alternative to the overlay: the Magic art is
   shrunk and the pips get their own strips above and below it, so nothing on the
   card is covered at all.

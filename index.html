@@ -163,19 +163,30 @@
       </label>
 
       <div class="opt-group" id="group-overlay">
-        <label>Corner
-          <select id="opt-pipcorner">
-            <option value="tr">Top right</option>
-            <option value="tl">Top left</option>
-            <option value="bl">Bottom left</option>
-            <option value="br">Bottom right</option>
+        <label>Placement
+          <select id="opt-pipplacement">
+            <optgroup label="Two pips">
+              <option value="left">Left edge &mdash; top and bottom</option>
+              <option value="right">Right edge &mdash; top and bottom</option>
+              <option value="diag-tr">Diagonal &mdash; top right, bottom left</option>
+              <option value="diag-tl">Diagonal &mdash; top left, bottom right</option>
+            </optgroup>
+            <optgroup label="One pip">
+              <option value="tl">Top left only</option>
+              <option value="tr">Top right only</option>
+              <option value="bl">Bottom left only</option>
+              <option value="br">Bottom right only</option>
+            </optgroup>
           </select>
         </label>
-        <label>How many
-          <select id="opt-pipcount">
-            <option value="2">Two, in opposite corners</option>
-            <option value="1">One only</option>
-          </select>
+        <label>In from the side <output id="out-pipinsetx">2.0 mm</output>
+          <input type="range" id="opt-pipinsetx" min="0" max="20" value="2" step="0.5">
+        </label>
+        <label id="lbl-inset-top">Top pip, down from the edge <output id="out-pipinsettop">10.0 mm</output>
+          <input type="range" id="opt-pipinsettop" min="0" max="40" value="10" step="0.5">
+        </label>
+        <label id="lbl-inset-bottom">Bottom pip, up from the edge <output id="out-pipinsetbottom">1.5 mm</output>
+          <input type="range" id="opt-pipinsetbottom" min="0" max="40" value="1.5" step="0.5">
         </label>
         <label>Pip opacity <output id="out-pipopacity">92%</output>
           <input type="range" id="opt-pipopacity" min="40" max="100" value="92" step="2">

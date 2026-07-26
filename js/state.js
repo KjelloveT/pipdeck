@@ -17,9 +17,11 @@ export const state = {
     paper: 'a4',
     quality: 'jpeg',
     pips: true,
-    pipLayout: 'overlay',   // 'overlay' | 'frame'
-    pipCount: 2,            // 2 badges in opposite corners, or 1
-    pipCorner: 'tr',        // corner of the first badge; the second is opposite
+    pipLayout: 'overlay',     // 'overlay' | 'frame'
+    pipPlacement: 'left',     // left | right | diag-tr | diag-tl | tl | tr | bl | br
+    pipInsetX: 2,             // mm from the near side edge
+    pipInsetTop: 10,          // mm from the top edge, for upper badges
+    pipInsetBottom: 1.5,      // mm from the bottom edge, for lower badges
     pipSize: 100,
     pipOpacity: 92,
     cropMarks: true,
@@ -84,8 +86,24 @@ export function hydrate(data) {
     }
   }
   if (data?.export && typeof data.export === 'object') {
-    Object.assign(state.export, data.export);
+    Object.assign(state.export, migrateExport(data.export));
   }
+}
+
+/**
+ * Pip placement used to be a corner plus an implied diagonal opposite, which
+ * could not express "both on the left edge". Fold the old pair of fields into
+ * the single placement value so saved decks keep roughly what they had.
+ */
+function migrateExport(saved) {
+  const out = { ...saved };
+  if (!out.pipPlacement && out.pipCorner) {
+    const diagonal = { tr: 'diag-tr', bl: 'diag-tr', tl: 'diag-tl', br: 'diag-tl' };
+    out.pipPlacement = Number(out.pipCount) === 1 ? out.pipCorner : diagonal[out.pipCorner] ?? 'left';
+  }
+  delete out.pipCount;
+  delete out.pipCorner;
+  return out;
 }
 
 /* ── mutations ───────────────────────────────────────────────────────────── */

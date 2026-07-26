@@ -81,6 +81,16 @@ These numbers are load-bearing. A Magic card is **63 × 88 mm**. Scryfall's `png
 image is **744 × 1040 px**, which is exactly 300 dpi at that size — so it is the
 only image size to use for export (`large` and `normal` are too small).
 
+Pip *position* is user-controlled and stored in millimetres (`pipInsetX`,
+`pipInsetTop`, `pipInsetBottom`), because millimetres are what you can check
+against a printed sheet with a ruler. The canvas converts with `mmX`/`mmY`; the
+DOM gets the same numbers as percentages of the card. Pip *size* stays a
+fraction of card width, scaled by `pipSize`.
+
+The badge sizes itself to its text — measured with `ctx.measureText` on canvas,
+by layout in the DOM. Those two disagree by a few tenths of a millimetre. That
+is expected and fine: the PDF is the truth, the DOM is a guide.
+
 Pip geometry lives in two places that must agree:
 
 - `PIP` and `FRAME` in `js/cardface.js` — fractions of card width (or height,

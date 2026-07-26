@@ -1,7 +1,7 @@
 /** The export dialog: pip tuning, a live preview, and the PDF download. */
 
 import { state, setExportOption } from './state.js';
-import { renderFace } from './cardface.js';
+import { renderFace, pipPlacements } from './cardface.js';
 import { generatePdf, PAPER, PER_PAGE } from './pdf.js';
 import { $, toast, downloadBlob, slugify } from './ui.js';
 
@@ -19,8 +19,10 @@ const CONTROLS = [
   ['#opt-quality', 'quality', 'value'],
   ['#opt-pips', 'pips', 'checked'],
   ['#opt-piplayout', 'pipLayout', 'value'],
-  ['#opt-pipcorner', 'pipCorner', 'value'],
-  ['#opt-pipcount', 'pipCount', 'number'],
+  ['#opt-pipplacement', 'pipPlacement', 'value'],
+  ['#opt-pipinsetx', 'pipInsetX', 'number'],
+  ['#opt-pipinsettop', 'pipInsetTop', 'number'],
+  ['#opt-pipinsetbottom', 'pipInsetBottom', 'number'],
   ['#opt-pipsize', 'pipSize', 'number'],
   ['#opt-pipopacity', 'pipOpacity', 'number'],
   ['#opt-cropmarks', 'cropMarks', 'checked'],
@@ -52,12 +54,22 @@ function refresh() {
   const o = state.export;
   $('#out-pipsize').textContent = `${o.pipSize}%`;
   $('#out-pipopacity').textContent = `${o.pipOpacity}%`;
+  $('#out-pipinsetx').textContent = `${Number(o.pipInsetX).toFixed(1)} mm`;
+  $('#out-pipinsettop').textContent = `${Number(o.pipInsetTop).toFixed(1)} mm`;
+  $('#out-pipinsetbottom').textContent = `${Number(o.pipInsetBottom).toFixed(1)} mm`;
 
-  // Corner, count and opacity only mean anything when the pips sit on the art.
+  // Placement and offsets only mean anything when the pips sit on the art.
   const overlay = o.pips && o.pipLayout === 'overlay';
   $('#group-overlay').hidden = !overlay;
   $('#opt-piplayout').disabled = !o.pips;
   $('#opt-pipsize').disabled = !o.pips;
+
+  // Grey out the offset that has no pip to move.
+  const corners = pipPlacements(o).map((p) => p.corner);
+  const hasTop = corners.some((c) => c === 'tl' || c === 'tr');
+  const hasBottom = corners.some((c) => c === 'bl' || c === 'br');
+  $('#opt-pipinsettop').disabled = !hasTop;
+  $('#opt-pipinsetbottom').disabled = !hasBottom;
 
   const slots = printable();
   const sample = slots[0];

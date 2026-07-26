@@ -31,33 +31,36 @@
 
 /* ── overlay layout: pip badges over the art ─────────────────────────────── */
 
+/* Rank beside suit, and the box sizes itself to the text — so "10♦" gets the
+   room it needs while "A♠" stays compact. Everything scales through
+   --pip-scale in calc() rather than a `scale` transform, so the badge grows
+   away from its anchored corner instead of drifting over the card edge. */
 .card-face .pip {
   position: absolute;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  width: 10.5cqw;
-  height: 16cqw;
-  border-radius: 2cqw;
+  display: inline-flex; flex-direction: row; align-items: center;
+  gap: calc(1.2cqw * var(--pip-scale, 1));
+  padding: calc(1.6cqw * var(--pip-scale, 1)) calc(2.2cqw * var(--pip-scale, 1));
+  border-radius: calc(1.8cqw * var(--pip-scale, 1));
   background: rgba(255, 255, 255, var(--pip-opacity, .92));
   box-shadow: 0 0 0 .35cqw rgba(0, 0, 0, .28);
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 700;
   line-height: 1;
-  scale: var(--pip-scale, 1);
+  white-space: nowrap;
 }
 
-.card-face .pip .rank { font-size: 7.8cqw; letter-spacing: -.03em; }
-.card-face .pip .suit { font-size: 7.2cqw; margin-top: .6cqw; }
-.card-face .pip .rank:only-child,
-.card-face .pip .suit:only-child { font-size: 9cqw; margin-top: 0; }
+.card-face .pip .rank { font-size: calc(6.8cqw * var(--pip-scale, 1)); letter-spacing: -.03em; }
+.card-face .pip .suit { font-size: calc(6.2cqw * var(--pip-scale, 1)); }
 
 .card-face .pip.red   { color: #c8102e; }
 .card-face .pip.black { color: #101216; }
 
-.card-face .pip-tl { top: 2cqw;    left: 2.6cqw; }
-.card-face .pip-tr { top: 2cqw;    right: 2.6cqw; }
-.card-face .pip-bl { bottom: 2cqw; left: 2.6cqw; }
-.card-face .pip-br { bottom: 2cqw; right: 2.6cqw; }
+/* Offsets come from the export settings as a share of the card, so a nudge in
+   the dialog moves the preview and the print by the same millimetre. */
+.card-face .pip-tl { top: var(--pip-top, 11.4%);       left: var(--pip-x, 3.2%); }
+.card-face .pip-tr { top: var(--pip-top, 11.4%);       right: var(--pip-x, 3.2%); }
+.card-face .pip-bl { bottom: var(--pip-bottom, 1.7%);  left: var(--pip-x, 3.2%); }
+.card-face .pip-br { bottom: var(--pip-bottom, 1.7%);  right: var(--pip-x, 3.2%); }
 
 /* One of a pair is upside down, so the card reads from either end when fanned. */
 .card-face .pip.is-rotated { rotate: 180deg; }

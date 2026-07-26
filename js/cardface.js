@@ -21,19 +21,33 @@ import { suitOf, slotName, isExtra, JOKER } from './deck.js';
 export const CARD_PX = { w: 744, h: 1040 };
 export const CARD_MM = { w: 63, h: 88 };
 
-/** Overlay badges. Fractions of card *width*. Mirrored in css/card.css. */
+/**
+ * Overlay badges. Fractions of card *width*, mirrored in css/card.css.
+ *
+ * The badge is laid out horizontally — rank beside suit, like "A♠" — and sizes
+ * itself to its text, so "10♦" gets the room it needs and "A♠" is not padded
+ * out to match.
+ */
 export const PIP = {
-  w: 0.105,
-  h: 0.160,
-  insetX: 0.026,
-  insetY: 0.020,
-  radius: 0.020,
-  rankFont: 0.078,
-  suitFont: 0.072,
-  rankOffset: -0.24,   // fraction of badge height, from badge centre
-  suitOffset: 0.25,
+  rankFont: 0.068,
+  suitFont: 0.062,
+  gap: 0.012,
+  padX: 0.022,
+  padY: 0.016,
+  radius: 0.018,
   stroke: 0.0035,
 };
+
+/** Where a pair of badges sits. Single-corner values place just one. */
+const PLACEMENTS = {
+  left:      ['tl', 'bl'],
+  right:     ['tr', 'br'],
+  'diag-tr': ['tr', 'bl'],
+  'diag-tl': ['tl', 'br'],
+  tl: ['tl'], tr: ['tr'], bl: ['bl'], br: ['br'],
+};
+
+export const PLACEMENT_KEYS = Object.keys(PLACEMENTS);
 
 /** Frame layout. `strip` is a fraction of card *height*, the rest of width. */
 export const FRAME = {
@@ -45,25 +59,20 @@ export const FRAME = {
 
 const PIP_COLOR = { red: '#c8102e', black: '#101216' };
 
-const OPPOSITE = { tl: 'br', tr: 'bl', br: 'tl', bl: 'tr' };
 const IS_TOP = (corner) => corner === 'tl' || corner === 'tr';
 const IS_LEFT = (corner) => corner === 'tl' || corner === 'bl';
 
 /**
  * Which corners get a badge, and which of them is upside down.
  *
- * With two badges the lower one is rotated, so the card reads correctly from
- * either end when it is fanned in a hand — the same reason real playing cards
- * print their index twice.
+ * With two badges the lower one is rotated, so that turning the card end over
+ * end still puts an upright index at the top — the same reason real playing
+ * cards print their index twice.
  */
-export function pipPlacements({ pipCount = 2, pipCorner = 'tr' } = {}) {
-  const primary = OPPOSITE[pipCorner] ? pipCorner : 'tr';
-  if (Number(pipCount) === 1) return [{ corner: primary, rotated: false }];
-  const secondary = OPPOSITE[primary];
-  return [
-    { corner: primary, rotated: !IS_TOP(primary) },
-    { corner: secondary, rotated: !IS_TOP(secondary) },
-  ];
+export function pipPlacements({ pipPlacement = 'left' } = {}) {
+  const corners = PLACEMENTS[pipPlacement] ?? PLACEMENTS.left;
+  const pair = corners.length > 1;
+  return corners.map((corner) => ({ corner, rotated: pair && !IS_TOP(corner) }));
 }
 
 /** The text on a badge: rank above suit, or a single star for joker slots. */
@@ -79,8 +88,14 @@ const defaults = (opts) => ({
   pipSize: 100,
   pipOpacity: 92,
   pipLayout: 'overlay',
-  pipCount: 2,
-  pipCorner: 'tr',
+  pipPlacement: 'left',
+  // Distances in millimetres from the nearest edge of the 63 x 88 mm card.
+  // The top badge sits low enough to clear the card name; the bottom one sits
+  // as close to the edge as it can, over the collector line, which nobody
+  // reads mid-game.
+  pipInsetX: 2,
+  pipInsetTop: 10,
+  pipInsetBottom: 1.5,
   face: 'front',
   ...opts,
 });
@@ -148,6 +163,10 @@ export function renderFace(slot, opts = {}) {
   face.dataset.layout = o.pips ? o.pipLayout : 'plain';
   face.style.setProperty('--pip-scale', String(o.pipSize / 100));
   face.style.setProperty('--pip-opacity', String(o.pipOpacity / 100));
+  // mm converted to a share of the card, so the DOM matches the canvas.
+  face.style.setProperty('--pip-x', `${(o.pipInsetX / CARD_MM.w) * 100}%`);
+  face.style.setProperty('--pip-top', `${(o.pipInsetTop / CARD_MM.h) * 100}%`);
+  face.style.setProperty('--pip-bottom', `${(o.pipInsetBottom / CARD_MM.h) * 100}%`);
 
   if (!slot.card) return emptyFace(slot, face);
 
@@ -208,13 +227,29 @@ function serifFont(px) {
   return `700 ${px}px Georgia, "Times New Roman", serif`;
 }
 
+const mmX = (mm) => (mm / CARD_MM.w) * W;
+const mmY = (mm) => (mm / CARD_MM.h) * H;
+
 function drawPip(ctx, slot, { corner, rotated }, o) {
   const { rank, suit, color } = pipParts(slot);
   const scale = o.pipSize / 100;
-  const bw = PIP.w * W * scale;
-  const bh = PIP.h * W * scale;
-  const x = IS_LEFT(corner) ? PIP.insetX * W : W - PIP.insetX * W - bw;
-  const y = IS_TOP(corner) ? PIP.insetY * W : H - PIP.insetY * W - bh;
+  const rankPx = PIP.rankFont * W * scale;
+  const suitPx = PIP.suitFont * W * scale;
+  const gap = rank ? PIP.gap * W * scale : 0;
+  const padX = PIP.padX * W * scale;
+  const padY = PIP.padY * W * scale;
+
+  // Measure rather than assume: "10♦" needs noticeably more room than "A♠".
+  ctx.font = serifFont(rankPx);
+  const rankW = rank ? ctx.measureText(rank).width : 0;
+  ctx.font = serifFont(suitPx);
+  const suitW = ctx.measureText(suit).width;
+
+  const bw = rankW + gap + suitW + 2 * padX;
+  const bh = Math.max(rankPx, suitPx) + 2 * padY;
+
+  const x = IS_LEFT(corner) ? mmX(o.pipInsetX) : W - mmX(o.pipInsetX) - bw;
+  const y = IS_TOP(corner) ? mmY(o.pipInsetTop) : H - mmY(o.pipInsetBottom) - bh;
 
   ctx.save();
   if (rotated) {
@@ -226,7 +261,7 @@ function drawPip(ctx, slot, { corner, rotated }, o) {
   }
 
   ctx.beginPath();
-  ctx.roundRect(0, 0, bw, bh, PIP.radius * W);
+  ctx.roundRect(0, 0, bw, bh, PIP.radius * W * scale);
   ctx.fillStyle = `rgba(255,255,255,${o.pipOpacity / 100})`;
   ctx.fill();
   ctx.lineWidth = PIP.stroke * W;
@@ -234,18 +269,16 @@ function drawPip(ctx, slot, { corner, rotated }, o) {
   ctx.stroke();
 
   ctx.fillStyle = PIP_COLOR[color];
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-
+  let cursor = padX;
   if (rank) {
-    ctx.font = serifFont(PIP.rankFont * W * scale);
-    ctx.fillText(rank, bw / 2, bh / 2 + PIP.rankOffset * bh);
-    ctx.font = serifFont(PIP.suitFont * W * scale);
-    ctx.fillText(suit, bw / 2, bh / 2 + PIP.suitOffset * bh);
-  } else {
-    ctx.font = serifFont(PIP.suitFont * W * scale * 1.25);
-    ctx.fillText(suit, bw / 2, bh / 2);
+    ctx.font = serifFont(rankPx);
+    ctx.fillText(rank, cursor, bh / 2);
+    cursor += rankW + gap;
   }
+  ctx.font = serifFont(suitPx);
+  ctx.fillText(suit, cursor, bh / 2);
   ctx.restore();
 }
 
