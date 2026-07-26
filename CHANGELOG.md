@@ -27,9 +27,15 @@
 ### Added (later)
 - **Sort the deck** — rearranges cards you have already paired, by mana value,
   rarity, whether a card is legendary, or name. Ranks run A, K, Q, J, 10 down to
-  2 across all four suits, so the best cards land where you notice them and
-  empty slots fall to the bottom. Sorting rewrites every slot at once, so it
-  offers an undo.
+  2, so the best cards land where you notice them and empty slots fall to the
+  bottom. Sorting rewrites every slot at once, so it offers an undo.
+- **Each Magic colour gets its own suit**, on by default and switchable off,
+  applied before whichever sort you pick. Magic has seven colour groups — five
+  colours plus multicoloured and colourless — against four suits, so the biggest
+  groups claim a suit each and the rest join the emptiest one. A colour with
+  more than thirteen cards spills into the suit with most room, and spilled
+  cards take that suit's lowest ranks rather than its ace. The dialog shows
+  which colour is about to land on which suit before you commit.
 
 ### Changed
 - Pips are laid out horizontally — rank beside suit, "A♠" — and the badge sizes

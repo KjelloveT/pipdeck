@@ -27,6 +27,12 @@ export const state = {
     cropMarks: true,
     backs: false,
   },
+  /** Remembered between sessions so the dialog opens where you left it. */
+  sort: {
+    key: 'cmc',
+    bestHigh: true,
+    groupColours: true,
+  },
 };
 
 const listeners = new Set();
@@ -47,7 +53,9 @@ function save() {
   try {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ schema: SCHEMA, name: state.name, deck: state.deck, export: state.export }),
+      JSON.stringify({
+        schema: SCHEMA, name: state.name, deck: state.deck, export: state.export, sort: state.sort,
+      }),
     );
   } catch (err) {
     // Quota or private-browsing. The app still works, it just will not persist.
@@ -87,6 +95,9 @@ export function hydrate(data) {
   }
   if (data?.export && typeof data.export === 'object') {
     Object.assign(state.export, migrateExport(data.export));
+  }
+  if (data?.sort && typeof data.sort === 'object') {
+    Object.assign(state.sort, data.sort);
   }
 }
 
@@ -168,4 +179,5 @@ export const snapshot = () => ({
   name: state.name,
   deck: state.deck,
   export: state.export,
+  sort: state.sort,
 });
