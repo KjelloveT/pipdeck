@@ -35,6 +35,15 @@
   without reopening the export dialog.
 
 ### Fixed
+- **PDF export ignored the pip placement.** `generatePdf` forwarded only four of
+  the export options to the renderer, so `pipLayout`, `pipCount` and `pipCorner`
+  were dropped and silently replaced by defaults. It now forwards the whole
+  options object, which is also what stops the next added option from
+  disappearing the same way.
+- **Dialogs clipped their own content with no way to scroll.** On a short screen
+  this hid the action buttons entirely, so you could not get past the export or
+  decklist step. The dialog body is now a scroll region, and the textarea shrinks
+  on short screens instead of crowding the buttons out.
 - Card corners were far too round. `border-radius` was given in `cqw`, but an
   element cannot be its own query container, so the unit resolved against the
   viewport instead of the card — 19 px of rounding on a 93 px card. The same bug

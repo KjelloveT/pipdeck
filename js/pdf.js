@@ -221,12 +221,11 @@ export async function generatePdf(slots, opts, onProgress) {
       const done = p * PER_PAGE + i;
       onProgress?.(done, faces.length, entry.slot.card.name);
 
-      const canvas = await renderFaceToCanvas(entry.slot, {
-        pips: opts.pips,
-        pipSize: opts.pipSize,
-        pipOpacity: opts.pipOpacity,
-        face: entry.face,
-      });
+      // Forward every option rather than listing the ones we know about:
+      // cherry-picking silently dropped pipLayout, pipCount and pipCorner when
+      // those were added, and renderFaceToCanvas filled the gaps with its own
+      // defaults, so the PDF ignored the chosen pip placement entirely.
+      const canvas = await renderFaceToCanvas(entry.slot, { ...opts, face: entry.face });
 
       const imgId = opts.quality === 'png'
         ? doc.addStream(

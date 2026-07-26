@@ -192,6 +192,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 20px 64px; }
 .dlg {
   width: min(1040px, 94vw);
   max-height: 90vh;
+  max-height: 92dvh;          /* dvh: mobile browser chrome must not clip it */
   padding: 0;
   color: var(--text);
   background: var(--bg-raised);
@@ -199,6 +200,28 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 20px 64px; }
   border-radius: 14px;
   box-shadow: var(--shadow);
   overflow: hidden;
+}
+
+/* Scoped to [open] on purpose: an unscoped `display: flex` would beat the UA's
+   `dialog:not([open]) { display: none }` and leave every dialog on screen. */
+.dlg[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The head stays put; the body is what scrolls. Without this the dialog just
+   clips its own content and there is no way to reach the buttons at the
+   bottom — which on a short screen means you cannot proceed at all. */
+.dlg-head { flex: 0 0 auto; }
+
+.search-body,
+.decklist-body,
+.pairing-body,
+.export-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .dlg::backdrop { background: rgba(0, 0, 0, .62); backdrop-filter: blur(2px); }
 
@@ -265,7 +288,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 20px 64px; }
 .decklist-count { margin: 0; font-size: 13px; color: var(--text-faint); }
 
 /* pairing dialog */
-.pairing-body { padding: 18px 24px 24px; overflow-y: auto; max-height: 70vh; }
+.pairing-body { padding: 18px 24px 24px; }
 .pairing-controls {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line-soft);
@@ -316,6 +339,15 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 20px 64px; }
 @media (max-width: 760px) {
   .search-body, .export-body { grid-template-columns: 1fr; }
   .search-right, .export-preview { flex-direction: column; }
+  /* One scroll region is enough on a narrow screen — let the dialog body do it
+     rather than trapping the user in a nested scroller. */
+  .search-results { max-height: none; min-height: 0; overflow-y: visible; }
+  .search-right .preview-card { max-width: 260px; margin: 0 auto; }
+}
+
+/* Short screens: the textarea was eating the room the buttons needed. */
+@media (max-height: 720px) {
+  .decklist-input { height: 30vh; min-height: 130px; }
 }
 
 /* ── toasts ──────────────────────────────────────────────────────────────── */
