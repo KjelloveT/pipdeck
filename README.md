@@ -37,10 +37,11 @@ Then open <http://localhost:8080>.
 
 ## Deploying
 
-The repo root is the site. It deploys to Azure Static Web Apps via
-`.github/workflows/azure-static-web-apps.yml` on every push to `main`. Create
-the Static Web App in the Azure portal, point it at this GitHub repo, and Azure
-adds the `AZURE_STATIC_WEB_APPS_API_TOKEN` secret for you.
+The repo root is the site — there is no build step. It deploys to Azure Static
+Web Apps on every push to `main`.
+
+**[DEPLOY.md](DEPLOY.md) has the step-by-step**, from an empty GitHub account to
+a live URL.
 
 Security headers, including a strict Content-Security-Policy, are set in
 `staticwebapp.config.json`.

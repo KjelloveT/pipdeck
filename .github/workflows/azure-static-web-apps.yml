@@ -1,3 +1,13 @@
+# PLACEHOLDER — see DEPLOY.md.
+#
+# When you create the Static Web App through the Azure portal and point it at
+# this repo, Azure commits its own workflow (azure-static-web-apps-<name>.yml)
+# and creates the matching secret. Delete this file at that point: it expects a
+# secret named AZURE_STATIC_WEB_APPS_API_TOKEN, which the portal does not
+# create, so leaving it here means a failed run on every push.
+#
+# Keep it only if you are wiring the deployment token in by hand instead.
+
 name: Deploy to Azure Static Web Apps
 
 on:
